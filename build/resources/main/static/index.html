@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Multi-national Payment Gateway — Secure transaction processing dashboard with OTP and Role-based authorization powered by Spring AOP.">
+    <title>PayGlobal — Multi-national Payment Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">Pay<span class="logo-accent">Global</span></span>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-aop">Spring AOP</span>
+                <span class="badge badge-live">● LIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- HERO -->
+        <section class="hero">
+            <h1 class="hero-title">Multi-national Payment Gateway</h1>
+            <p class="hero-subtitle">Kiến trúc bảo mật dựa trên <strong>Custom Annotation + AOP Aspect</strong> — không dùng <code>execution(*)</code>, không có <code>if-else</code> trong Service.</p>
+            <div class="aop-badges">
+                <div class="aop-tag">
+                    <span class="aop-icon">🔐</span>
+                    <span><code>@RequireOtp</code> → OtpAspect</span>
+                </div>
+                <div class="aop-tag">
+                    <span class="aop-icon">🛡️</span>
+                    <span><code>@RequireManagerApproval</code> → ManagerApprovalAspect</span>
+                </div>
+                <div class="aop-tag">
+                    <span class="aop-icon">🧬</span>
+                    <span><code>@Pattern</code> → SQL Injection Shield</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAYMENT PANELS -->
+        <section class="panels">
+
+            <!-- DOMESTIC -->
+            <div class="panel" id="panel-domestic">
+                <div class="panel-header">
+                    <div class="panel-icon domestic">🏠</div>
+                    <div>
+                        <h2 class="panel-title">Domestic Payment</h2>
+                        <p class="panel-subtitle">POST /api/payments/domestic</p>
+                    </div>
+                    <span class="panel-badge open">Không bảo mật</span>
+                </div>
+                <form id="form-domestic" class="form">
+                    <div class="form-group">
+                        <label for="dom-amount">Amount (VND)</label>
+                        <input type="number" id="dom-amount" value="500000" min="1" placeholder="500000">
+                    </div>
+                    <div class="form-group">
+                        <label for="dom-currency">Currency</label>
+                        <input type="text" id="dom-currency" value="VND" placeholder="VND">
+                    </div>
+                    <div class="quick-fill-row">
+                        <span class="quick-label">Quick fill:</span>
+                        <button type="button" class="quick-btn" onclick="quickFill('domestic','success')">✅ Valid</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('domestic','invalid')">❌ Invalid Amount</button>
+                    </div>
+                    <button type="submit" id="btn-domestic" class="submit-btn domestic-btn">
+                        <span class="btn-icon">⚡</span> Thanh toán nội địa
+                    </button>
+                </form>
+                <div id="res-domestic" class="response hidden"></div>
+            </div>
+
+            <!-- INTERNATIONAL -->
+            <div class="panel" id="panel-international">
+                <div class="panel-header">
+                    <div class="panel-icon international">🌍</div>
+                    <div>
+                        <h2 class="panel-title">International Payment</h2>
+                        <p class="panel-subtitle">POST /api/payments/international</p>
+                    </div>
+                    <span class="panel-badge otp">@RequireOtp</span>
+                </div>
+                <form id="form-international" class="form">
+                    <div class="form-group">
+                        <label for="int-otp">X-OTP Header <span class="required">*</span></label>
+                        <div class="input-group">
+                            <input type="text" id="int-otp" placeholder="Nhập mã OTP (đúng: 123456)" maxlength="20">
+                            <span class="input-hint">OTP mặc định: 123456</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="int-amount">Amount (USD)</label>
+                        <input type="number" id="int-amount" value="200" min="1" placeholder="200">
+                    </div>
+                    <div class="form-group">
+                        <label for="int-currency">Currency</label>
+                        <input type="text" id="int-currency" value="USD" placeholder="USD">
+                    </div>
+                    <div class="quick-fill-row">
+                        <span class="quick-label">Quick fill:</span>
+                        <button type="button" class="quick-btn" onclick="quickFill('international','success')">✅ OTP Đúng</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('international','wrongOtp')">❌ OTP Sai</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('international','noOtp')">🚫 Không có OTP</button>
+                    </div>
+                    <button type="submit" id="btn-international" class="submit-btn international-btn">
+                        <span class="btn-icon">🔐</span> Thanh toán quốc tế
+                    </button>
+                </form>
+                <div id="res-international" class="response hidden"></div>
+            </div>
+
+            <!-- REFUND -->
+            <div class="panel" id="panel-refund">
+                <div class="panel-header">
+                    <div class="panel-icon refund">↩️</div>
+                    <div>
+                        <h2 class="panel-title">Refund</h2>
+                        <p class="panel-subtitle">POST /api/payments/refund</p>
+                    </div>
+                    <span class="panel-badge manager">@RequireManagerApproval</span>
+                </div>
+                <form id="form-refund" class="form">
+                    <div class="form-group">
+                        <label for="ref-role">X-Role Header <span class="required">*</span></label>
+                        <select id="ref-role">
+                            <option value="">-- Chọn Role --</option>
+                            <option value="MANAGER">MANAGER ✅</option>
+                            <option value="USER">USER ❌</option>
+                            <option value="STAFF">STAFF ❌</option>
+                            <option value="">Không có Role 🚫</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ref-code">Transaction Code <span class="required">*</span></label>
+                        <input type="text" id="ref-code" placeholder="VD: TXN999 (chỉ a-z, A-Z, 0-9)" value="TXN999">
+                    </div>
+                    <div class="form-group">
+                        <label for="ref-amount">Amount</label>
+                        <input type="number" id="ref-amount" value="100" min="1" placeholder="100">
+                    </div>
+                    <div class="quick-fill-row">
+                        <span class="quick-label">Quick fill:</span>
+                        <button type="button" class="quick-btn" onclick="quickFill('refund','success')">✅ MANAGER + Valid</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('refund','wrongRole')">❌ USER Role</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('refund','sqlInjection')">💉 SQL Injection</button>
+                        <button type="button" class="quick-btn danger" onclick="quickFill('refund','xss')">⚡ XSS Attack</button>
+                    </div>
+                    <button type="submit" id="btn-refund" class="submit-btn refund-btn">
+                        <span class="btn-icon">🛡️</span> Xử lý hoàn tiền
+                    </button>
+                </form>
+                <div id="res-refund" class="response hidden"></div>
+            </div>
+
+        </section>
+
+        <!-- TRANSACTION LOG & SECURITY AUDIT -->
+        <section class="logs-section">
+
+            <div class="log-panel">
+                <div class="log-header">
+                    <h3>📋 Transaction Log</h3>
+                    <button onclick="clearLog('txn')" class="clear-btn">Xóa</button>
+                </div>
+                <div id="txn-log" class="log-body">
+                    <div class="log-empty">Chưa có giao dịch. Hãy thực hiện một thanh toán!</div>
+                </div>
+            </div>
+
+            <div class="log-panel security-panel">
+                <div class="log-header">
+                    <h3>🚨 Security Audit Log</h3>
+                    <button onclick="clearLog('sec')" class="clear-btn">Xóa</button>
+                </div>
+                <div id="sec-log" class="log-body">
+                    <div class="log-empty">Chưa có sự kiện bảo mật. Thử OTP sai hoặc SQL Injection!</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ARCHITECTURE DIAGRAM -->
+        <section class="arch-section">
+            <h3 class="arch-title">🏗️ Kiến trúc AOP — Luồng xử lý</h3>
+            <div class="arch-flow">
+                <div class="arch-node controller">Controller<br><small>PaymentController</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node aop-node">AOP Aspect<br><small>OtpAspect / ManagerApprovalAspect</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node service">Service<br><small>PaymentService<br>(ZERO if-else bảo mật)</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node repo">Repository<br><small>TransactionRepository</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node db">Database<br><small>H2 In-Memory</small></div>
+            </div>
+            <div class="arch-note">
+                <span>⬡</span> Pointcut: <code>@annotation(com.re.payment.annotation.RequireOtp)</code> — Không phụ thuộc tên hàm
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>PayGlobal Gateway · Spring Boot 3.3.5 · Java 21 · Spring AOP · Bài tập tổng hợp 3</p>
+    </footer>
+
+<script>
+    // === Quick Fill Scenarios ===
+    const scenarios = {
+        domestic: {
+            success:  () => { setVal('dom-amount', 500000); setVal('dom-currency', 'VND'); },
+            invalid:  () => { setVal('dom-amount', -100);   setVal('dom-currency', 'VND'); }
+        },
+        international: {
+            success:   () => { setVal('int-otp', '123456'); setVal('int-amount', 200); setVal('int-currency', 'USD'); },
+            wrongOtp:  () => { setVal('int-otp', '000000'); setVal('int-amount', 200); setVal('int-currency', 'USD'); },
+            noOtp:     () => { setVal('int-otp', '');       setVal('int-amount', 200); setVal('int-currency', 'USD'); }
+        },
+        refund: {
+            success:       () => { setSelect('ref-role', 'MANAGER'); setVal('ref-code', 'TXN999'); setVal('ref-amount', 100); },
+            wrongRole:     () => { setSelect('ref-role', 'USER');    setVal('ref-code', 'TXN999'); setVal('ref-amount', 100); },
+            sqlInjection:  () => { setSelect('ref-role', 'MANAGER'); setVal('ref-code', "TXN999' OR '1'='1"); setVal('ref-amount', 100); },
+            xss:           () => { setSelect('ref-role', 'MANAGER'); setVal('ref-code', '<script>alert(1)<\/script>'); setVal('ref-amount', 100); }
+        }
+    };
+
+    function quickFill(panel, scenario) {
+        scenarios[panel][scenario]?.();
+        document.getElementById(`panel-${panel}`).classList.add('pulse');
+        setTimeout(() => document.getElementById(`panel-${panel}`).classList.remove('pulse'), 600);
+    }
+
+    function setVal(id, val) { document.getElementById(id).value = val; }
+    function setSelect(id, val) { document.getElementById(id).value = val; }
+
+    // === Form Submissions ===
+    document.getElementById('form-domestic').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await sendRequest('domestic', {
+            url: '/api/payments/domestic',
+            headers: { 'Content-Type': 'application/json' },
+            body: { amount: +document.getElementById('dom-amount').value, currency: document.getElementById('dom-currency').value }
+        });
+    });
+
+    document.getElementById('form-international').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const otp = document.getElementById('int-otp').value.trim();
+        const headers = { 'Content-Type': 'application/json' };
+        if (otp) headers['X-OTP'] = otp;
+        await sendRequest('international', {
+            url: '/api/payments/international',
+            headers,
+            body: { amount: +document.getElementById('int-amount').value, currency: document.getElementById('int-currency').value }
+        });
+    });
+
+    document.getElementById('form-refund').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const role = document.getElementById('ref-role').value.trim();
+        const headers = { 'Content-Type': 'application/json' };
+        if (role) headers['X-Role'] = role;
+        await sendRequest('refund', {
+            url: '/api/payments/refund',
+            headers,
+            body: { transactionCode: document.getElementById('ref-code').value, amount: +document.getElementById('ref-amount').value }
+        });
+    });
+
+    // === Core Request Handler ===
+    async function sendRequest(panel, { url, headers, body }) {
+        const btn = document.getElementById(`btn-${panel}`);
+        const resBox = document.getElementById(`res-${panel}`);
+        btn.disabled = true;
+        btn.classList.add('loading');
+        resBox.classList.add('hidden');
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            const isOk = res.ok;
+
+            // Display response
+            resBox.className = `response ${isOk ? 'success' : 'error'}`;
+            resBox.innerHTML = `
+                <div class="res-header">
+                    <span class="res-status ${isOk ? 'ok' : 'fail'}">${res.status} ${res.statusText}</span>
+                    <span class="res-time">${new Date().toLocaleTimeString('vi-VN')}</span>
+                </div>
+                <pre class="res-body">${JSON.stringify(data, null, 2)}</pre>
+            `;
+
+            // Log transaction or security event
+            if (isOk) {
+                addTxnLog(panel, data, body);
+            } else {
+                addSecLog(panel, data, body, headers);
+            }
+        } catch (err) {
+            resBox.className = 'response error';
+            resBox.innerHTML = `<pre class="res-body">Network error: ${err.message}</pre>`;
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    }
+
+    // === Transaction Log ===
+    let txnCount = 0;
+    function addTxnLog(panel, data, req) {
+        txnCount++;
+        const log = document.getElementById('txn-log');
+        const emptyEl = log.querySelector('.log-empty');
+        if (emptyEl) emptyEl.remove();
+
+        const typeEmoji = { domestic: '🏠', international: '🌍', refund: '↩️' };
+        const txn = data.transaction || {};
+        const entry = document.createElement('div');
+        entry.className = 'log-entry success-entry';
+        entry.innerHTML = `
+            <div class="log-entry-header">
+                <span>${typeEmoji[panel]} <strong>${txn.transactionCode || 'N/A'}</strong></span>
+                <span class="log-badge success-badge">SUCCESS</span>
+            </div>
+            <div class="log-entry-detail">
+                ${txn.amount?.toLocaleString()} ${txn.currency} · Type: ${txn.type} · ID: #${txn.id}
+            </div>
+            <div class="log-time">${new Date().toLocaleTimeString('vi-VN')}</div>
+        `;
+        log.prepend(entry);
+        animateIn(entry);
+    }
+
+    // === Security Audit Log ===
+    function addSecLog(panel, data, req, headers) {
+        const log = document.getElementById('sec-log');
+        const emptyEl = log.querySelector('.log-empty');
+        if (emptyEl) emptyEl.remove();
+
+        const isInjection = req.transactionCode && /[^a-zA-Z0-9]/.test(req.transactionCode);
+        const isMissingOtp = headers['Content-Type'] && !headers['X-OTP'] && panel === 'international';
+        const isMissingRole = headers['Content-Type'] && !headers['X-Role'] && panel === 'refund';
+
+        let icon = '🔒';
+        let label = 'SECURITY DENIED';
+        if (isInjection) { icon = '💉'; label = 'INJECTION BLOCKED'; }
+        else if (isMissingOtp) { icon = '🔑'; label = 'OTP MISSING'; }
+        else if (data.status === 400) { icon = '🧬'; label = 'VALIDATION FAILED'; }
+
+        const entry = document.createElement('div');
+        entry.className = 'log-entry error-entry';
+        entry.innerHTML = `
+            <div class="log-entry-header">
+                <span>${icon} <strong>${label}</strong></span>
+                <span class="log-badge error-badge">${data.status || 'ERR'}</span>
+            </div>
+            <div class="log-entry-detail">${data.message || 'Request rejected'}</div>
+            ${data.details ? `<div class="log-entry-detail detail-small">${JSON.stringify(data.details)}</div>` : ''}
+            <div class="log-time">${new Date().toLocaleTimeString('vi-VN')}</div>
+        `;
+        log.prepend(entry);
+        animateIn(entry);
+    }
+
+    function clearLog(type) {
+        const id = type === 'txn' ? 'txn-log' : 'sec-log';
+        const emptyMsg = type === 'txn'
+            ? 'Chưa có giao dịch. Hãy thực hiện một thanh toán!'
+            : 'Chưa có sự kiện bảo mật. Thử OTP sai hoặc SQL Injection!';
+        document.getElementById(id).innerHTML = `<div class="log-empty">${emptyMsg}</div>`;
+    }
+
+    function animateIn(el) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        requestAnimationFrame(() => {
+            el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
+    }
+</script>
+</body>
+</html>

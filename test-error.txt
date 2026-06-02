@@ -1,0 +1,1 @@
+Error: Unable to access jarfile D:\IT\JAVA\java-wedservice\SS8\bai3\\gradle\wrapper\gradle-wrapper.jar

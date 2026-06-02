@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.re.payment.PaymentGatewayApplicationTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-06-02T03:11:19.076Z" hostname="DESKTOP-EQQKBL9" time="6.012">
+  <properties/>
+  <testcase name="TC01: Domestic payment - SUCCESS (no headers needed)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.771"/>
+  <testcase name="TC08: Refund - FAIL (SQL Injection attempt in transactionCode)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.03"/>
+  <testcase name="TC05: Refund - FAIL (X-Role header missing)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.01"/>
+  <testcase name="TC07: Refund - SUCCESS (role is 'MANAGER', valid code)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.008"/>
+  <testcase name="TC06: Refund - FAIL (role is 'USER', not 'MANAGER')" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.007"/>
+  <testcase name="TC09: Refund - FAIL (XSS attack attempt in transactionCode)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.007"/>
+  <testcase name="TC03: International payment - FAIL (invalid OTP '000000')" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.01"/>
+  <testcase name="TC04: International payment - SUCCESS (correct OTP '123456')" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.009"/>
+  <testcase name="TC02: International payment - FAIL (X-OTP header missing)" classname="com.re.payment.PaymentGatewayApplicationTests" time="0.006"/>
+  <system-out><![CDATA[10:11:19.239 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.re.payment.PaymentGatewayApplicationTests]: PaymentGatewayApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:11:19.350 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.re.payment.PaymentGatewayApplication for test class com.re.payment.PaymentGatewayApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-06-02T10:11:19.782+07:00  INFO 16060 --- [payment-gateway] [    Test worker] c.r.p.PaymentGatewayApplicationTests     : Starting PaymentGatewayApplicationTests using Java 21.0.7 with PID 16060 (started by Admin in D:\IT\JAVA\java-wedservice\SS8\bai3)
+2026-06-02T10:11:19.785+07:00  INFO 16060 --- [payment-gateway] [    Test worker] c.r.p.PaymentGatewayApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2026-06-02T10:11:20.413+07:00  INFO 16060 --- [payment-gateway] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-06-02T10:11:20.473+07:00  INFO 16060 --- [payment-gateway] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 53 ms. Found 1 JPA repository interface.
+2026-06-02T10:11:21.127+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-06-02T10:11:21.188+07:00  INFO 16060 --- [payment-gateway] [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-06-02T10:11:21.229+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-06-02T10:11:21.580+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-06-02T10:11:21.609+07:00  INFO 16060 --- [payment-gateway] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-06-02T10:11:21.778+07:00  INFO 16060 --- [payment-gateway] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:paymentdb user=SA
+2026-06-02T10:11:21.779+07:00  INFO 16060 --- [payment-gateway] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-06-02T10:11:21.803+07:00  WARN 16060 --- [payment-gateway] [    Test worker] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-06-02T10:11:22.631+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    drop table if exists transactions cascade 
+Hibernate: 
+    create table transactions (
+        amount float(53) not null,
+        id bigint generated by default as identity,
+        currency varchar(10) not null,
+        type varchar(50) not null,
+        transaction_code varchar(255) not null unique,
+        primary key (id)
+    )
+2026-06-02T10:11:22.667+07:00  INFO 16060 --- [payment-gateway] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-06-02T10:11:23.487+07:00  WARN 16060 --- [payment-gateway] [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-06-02T10:11:23.530+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-06-02T10:11:24.055+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:paymentdb'
+2026-06-02T10:11:24.149+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-06-02T10:11:24.149+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-06-02T10:11:24.152+07:00  INFO 16060 --- [payment-gateway] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-06-02T10:11:24.197+07:00  INFO 16060 --- [payment-gateway] [    Test worker] c.r.p.PaymentGatewayApplicationTests     : Started PaymentGatewayApplicationTests in 4.675 seconds (process running for 5.994)
+Hibernate: 
+    insert 
+    into
+        transactions
+        (amount, currency, transaction_code, type, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        transactions
+        (amount, currency, transaction_code, type, id) 
+    values
+        (?, ?, ?, ?, default)
+Hibernate: 
+    insert 
+    into
+        transactions
+        (amount, currency, transaction_code, type, id) 
+    values
+        (?, ?, ?, ?, default)
+]]></system-out>
+  <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (C:\Users\Admin\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.14.19\154da3a65b4f4a909d3e5bdec55d1b2b4cbb6ce1\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>
